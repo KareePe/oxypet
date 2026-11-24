@@ -2999,7 +2999,10 @@
           </div>
 
           <div data-aos="fade-up" data-aos-delay="100" class="lg:col-span-7">
-            <div class="review-mosaic grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            <div
+              class="review-mosaic grid grid-cols-2 gap-2.5 sm:grid-cols-4"
+              data-review-extra="assets/img/reviews/reviews-10.jpg assets/img/reviews/reviews-11.jpg assets/img/reviews/reviews-12.jpg assets/img/reviews/reviews-13.jpg assets/img/reviews/reviews-14.jpg assets/img/reviews/reviews-15.jpg"
+            >
               <button
                 type="button"
                 id="review-photo-1"
@@ -3174,7 +3177,7 @@
                 id="review-photo-9"
                 class="group relative aspect-[4/3] overflow-hidden rounded-xl bg-slate-200"
                 data-review="9"
-                aria-label="ขยายภาพรีวิวที่ 9"
+                aria-label="ดูรูปรีวิวทั้งหมด 15 ภาพ"
               >
                 <img
                   src="assets/img/reviews/reviews-9-640.webp"
@@ -3187,6 +3190,20 @@
                   loading="lazy"
                   decoding="async"
                 />
+                <span
+                  class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#07142D]/75 text-white transition group-hover:bg-[#0A3A8B]/80"
+                  aria-hidden="true"
+                >
+                  <span class="text-3xl font-extrabold leading-none drop-shadow sm:text-4xl">+6</span>
+                  <span
+                    class="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-[13px] font-bold text-[#0A3A8B] shadow-lg transition group-hover:scale-105 motion-reduce:transition-none sm:text-sm"
+                  >
+                    ดูรีวิวทั้งหมด
+                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="m9 18 6-6-6-6" />
+                    </svg>
+                  </span>
+                </span>
               </button>
             </div>
           </div>
@@ -3912,18 +3929,26 @@
 
         var img = document.getElementById("review-lightbox-img");
         var count = document.getElementById("review-lightbox-count");
-        var total = tiles.length;
+        // Photos 1–9 are the mosaic tiles; the rest (data-review-extra) only show here
+        var mosaic = document.querySelector("#reviews .review-mosaic");
+        var extra = ((mosaic && mosaic.dataset.reviewExtra) || "").trim().split(/\s+/).filter(Boolean);
+        var photos = Array.prototype.map.call(tiles, function (_, i) {
+          return "assets/img/reviews/reviews-" + (i + 1) + ".webp";
+        }).concat(extra);
+        var total = photos.length;
         var current = 1;
+        var opener = tiles[0];
 
         function show(n) {
           current = ((n - 1 + total) % total) + 1;
-          img.src = "assets/img/reviews/reviews-" + current + ".webp";
-          img.alt = tiles[current - 1].querySelector("img").alt;
+          img.src = photos[current - 1];
+          img.alt = "รีวิวจากลูกค้า OxyPet Medical ตู้พักฟื้นออกซิเจนติดตั้งที่บ้าน ภาพที่ " + current;
           count.textContent = current + " / " + total;
         }
 
         Array.prototype.forEach.call(tiles, function (tile) {
           tile.addEventListener("click", function () {
+            opener = tile;
             show(Number(tile.dataset.review));
             dialog.showModal();
           });
@@ -3947,7 +3972,7 @@
 
         // Hand focus back to the tile that opened the dialog
         dialog.addEventListener("close", function () {
-          tiles[current - 1].focus();
+          opener.focus();
         });
       })();
     </script>
